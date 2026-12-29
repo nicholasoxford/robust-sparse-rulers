@@ -1,0 +1,14 @@
+The cost of fault tolerance in restricted sparse rulers
+Copyright 2026 Nicholas Oxford
+Licensed under the Apache License, Version 2.0.
+
+The proof sources are ported from the author's Lean 4.19.0 development.
+The 27-lag nominal witness in Proof/Attainment.lean is the example of
+Zhu, Wang and Li analyzed by Patwari, Bhattacharyya and Nagarajan.
+OpenAI ChatGPT and Codex developed the mathematics, formalization and checks.
+
+The scripts, comparator configuration and workflow are based on
+https://github.com/PalomarRegistry/PalomarTemplate at
+40509cb5b9a2721d6b662ad4f44dcb59e1b7d3b6 (Apache-2.0).
+The verifier omits the Mathlib cache command for this Std-only project.
+The workflow is reduced to a single check. The project pins Lean 4.35.0.

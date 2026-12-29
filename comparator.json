@@ -1,0 +1,26 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "RulersAudit.nominal_short",
+    "RulersAudit.nominal",
+    "RulersAudit.infeasible",
+    "RulersAudit.full_grid",
+    "RulersAudit.robust",
+    "RulersAudit.layout211",
+    "RulersAudit.layout218",
+    "RulersAudit.product_lower",
+    "RulersAudit.product_upper"
+  ],
+  "definition_names": [
+    "RulersAudit.Multiple",
+    "RulersAudit.Survives",
+    "RulersAudit.Least",
+    "RulersAudit.Square"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

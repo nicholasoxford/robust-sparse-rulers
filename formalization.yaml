@@ -1,0 +1,116 @@
+version: "v0.4"
+project:
+  name: "The cost of fault tolerance in restricted sparse rulers"
+  description: >-
+    Exact nominal and deletion-resistant short-grid minima, including the
+    feasibility threshold. On grids of side 29 and 30, 211 and 218 sites
+    suffice for the full signed displacement squares of radii 26 and 27
+    under eight site failures. The exact minimum among products of two
+    axis sets is 225 in each case.
+  authors: ["Nicholas Oxford"]
+  responsible_maintainers: ["Nicholas Oxford"]
+  license: "Apache-2.0"
+classification:
+  arxiv: ["math.CO", "math.NT"]
+  msc2020: ["05B10", "11B13", "05C70", "05D40"]
+sources:
+  - title: "The cost of fault tolerance in restricted sparse rulers"
+    authors: ["Nicholas Oxford"]
+    id: "https://github.com/nicholasoxford/robust-sparse-rulers/blob/434d5377abde220ecfec7f528e31163661e39750/Robust-Rulers.pdf"
+    type: "original-proof"
+    relationship: "other"
+    location: "Theorems 2, 3 and 11"
+    note: "Accompanying manuscript. No claim of priority."
+  - title: "A systematic framework to identify hidden vulnerabilities in three-fold redundant sparse arrays under dual sensor failures"
+    authors: ["Ashish Patwari", "Budhaditya Bhattacharyya", "Lavanya Nagarajan"]
+    id: "https://arxiv.org/abs/2509.07442v2"
+    type: "preprint"
+    location: "Section V.A"
+    relationship: "background"
+    note: "Source of the 15-mark example in the nominal factor check."
+  - title: "Multiple-fold redundancy arrays with robust difference coarrays: Fundamental and analytical design method"
+    authors: ["Dong Zhu", "Shiyan Wang", "Gang Li"]
+    id: "https://doi.org/10.1109/TAP.2021.3083819"
+    type: "article"
+    relationship: "background"
+    note: "Family of the example above, as attributed in the cited preprint."
+related_formalizations:
+  - id: "https://github.com/nicholasoxford/robust-sparse-rulers/tree/434d5377abde220ecfec7f528e31163661e39750"
+    relationship: "adapts"
+    note: "The original 4.19.0 proof tree. This port adds the 27-radius Cartesian upper bound."
+status:
+  scope: >-
+    The two short-grid formulas and both finite planar comparisons. No
+    unrestricted planar minima, general dimensions, repair result or limits.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+automation:
+  methods:
+    - method: "agent"
+      models: ["OpenAI ChatGPT", "OpenAI Codex"]
+      framework: "ChatGPT and Codex"
+      tool_setup: "Proof development, discrete search, certificate synthesis, Lean tactics, kernel reduction, statement audit and module migration."
+      cost: {wall_time: "not tracked", spend_usd: "not tracked", hardware: "local and hosted"}
+      prompting_notes: "Compare multiplicity with a worst-case deletion guarantee and study product constructions."
+  spend_usd: "not tracked"
+  notes: "Nicholas Oxford set the research direction. AI tools developed substantive arguments, proofs, data and exposition."
+fidelity:
+  divergences: >-
+    Occupancy is membership in lists, and positive-range nominal tests also
+    count zero loops. Failure lists may repeat or contain empty positions.
+    These conventions preserve the minima. The port verifies the second
+    Cartesian witness by a direct certificate instead of the general argument.
+review:
+  status: "agent-reviewed"
+  reviewers: ["OpenAI Codex"]
+  notes: "Partial human checking reported. No independent full human verification, peer review or registry acceptance claimed."
+alignment:
+  namespace: "RulersAudit"
+  statements:
+    - source: "Theorem 2"
+      lean: "RulersAudit.nominal_short"
+      module: "Solution"
+      status: "proved"
+      note: "All sites forced below g"
+    - source: "Theorem 2"
+      lean: "RulersAudit.nominal"
+      module: "Solution"
+      status: "proved"
+      note: "Nominal formula for g through 3g"
+    - source: "Theorem 3"
+      lean: "RulersAudit.infeasible"
+      module: "Solution"
+      status: "proved"
+      note: "Necessary room for any feasible layout"
+    - source: "Theorem 3"
+      lean: "RulersAudit.full_grid"
+      module: "Solution"
+      status: "proved"
+      note: "Full grid at feasible short sizes"
+    - source: "Theorem 3"
+      lean: "RulersAudit.robust"
+      module: "Solution"
+      status: "proved"
+      note: "Robust formula from 2g through 5g+1"
+    - source: "Theorem 11"
+      lean: "RulersAudit.layout211"
+      module: "Solution"
+      status: "proved"
+      note: "211 sites at radius 26"
+    - source: "Theorem 11"
+      lean: "RulersAudit.layout218"
+      module: "Solution"
+      status: "proved"
+      note: "218 sites at radius 27"
+    - source: "Theorem 11"
+      lean: "RulersAudit.product_lower"
+      module: "Solution"
+      status: "proved"
+      note: "Minimum 225 for all two-axis products"
+    - source: "Theorem 11"
+      lean: "RulersAudit.product_upper"
+      module: "Solution"
+      status: "proved"
+      note: "Two matching 15-by-15 product witnesses"
+acknowledgements: "Lean, the Palomar template, OpenAI ChatGPT and Codex. See NOTICE for attribution."

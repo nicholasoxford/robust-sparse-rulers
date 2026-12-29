@@ -1,0 +1,14 @@
+name = "RulerCheck"
+version = "1.0.0"
+defaultTargets = ["Challenge", "Solution"]
+
+[[lean_lib]]
+name = "RulerProof"
+srcDir = "Proof"
+roots = ["Cart27", "Cartesian", "Dense", "Extend", "Attainment", "Checks00", "Checks01", "Checks02", "Checks03", "Checks04", "Checks05", "Checks06", "Checks07", "Checks08", "Checks09", "Checks10", "Kernel", "Results", "Roots", "Sound", "General", "Lift", "Lower", "Nominal", "PanelCheck", "Plane", "Short", "Square26", "Square27"]
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"
