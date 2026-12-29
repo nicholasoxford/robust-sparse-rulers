@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "Cite this version of the verification software. The paper and numerical layout tables use CC BY 4.0. OpenAI ChatGPT and Codex contributed extensively to the research, proofs, computations and writing."
+message: "Cite this DOI for the verification software and Hexagon 2612.11589v1 for the preprint. The paper and numerical layout tables use CC BY 4.0. OpenAI ChatGPT and Codex contributed extensively to the research, proofs, computations and writing."
 title: "The cost of fault tolerance in restricted sparse rulers"
 type: software
 authors:
@@ -25,3 +25,15 @@ keywords:
   - fault tolerance
   - matching
   - Lean 4
+references:
+  - type: article
+    title: "The cost of fault tolerance in restricted sparse rulers"
+    authors:
+      - family-names: Oxford
+        given-names: Nicholas
+        orcid: "https://orcid.org/0009-0002-1234-468X"
+    year: 2026
+    status: preprint
+    url: "https://hexagonmath.org/2612.11589v1"
+    license: CC-BY-4.0
+    notes: "Hexagon 2612.11589v1. Primarily AI-generated text with partial human checking. No peer review claimed."

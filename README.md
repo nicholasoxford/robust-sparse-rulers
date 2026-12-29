@@ -2,7 +2,7 @@
 
 [Nicholas Oxford](https://orcid.org/0009-0002-1234-468X) · [v1.0.0](https://github.com/nicholasoxford/robust-sparse-rulers/releases/tag/v1.0.0) · [Verification DOI 10.5281/zenodo.25770000](https://doi.org/10.5281/zenodo.25770000) · 29 December 2026
 
-[Paper](Robust-Rulers.pdf) · [TeX](Robust-Rulers.tex) · [Claim audit](docs/verification.md) · [Linux checks](https://github.com/nicholasoxford/robust-sparse-rulers/actions/workflows/check.yml) · [Cite](CITATION.cff)
+[Hexagon preprint 2612.11589v1](https://hexagonmath.org/2612.11589v1) · [PDF](Robust-Rulers.pdf) · [TeX](Robust-Rulers.tex) · [Claim audit](docs/verification.md) · [Linux checks](https://github.com/nicholasoxford/robust-sparse-rulers/actions/workflows/check.yml) · [Cite](CITATION.cff)
 
 **Review status.** OpenAI ChatGPT and Codex developed the mathematical arguments, searches, formal proofs and manuscript under Nicholas Oxford's direction. Codex also prepared the release and additional verification. The author reports partial human review. Independent mathematical review is invited. No priority claim is made.
 
