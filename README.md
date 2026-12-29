@@ -6,6 +6,10 @@
 
 **Review status.** OpenAI ChatGPT and Codex developed the mathematical arguments, searches, formal proofs and manuscript under Nicholas Oxford's direction. Codex also prepared the release and additional verification. The author reports partial human review. Independent mathematical review is invited. No priority claim is made.
 
+**Verification records.** The [archived revision](https://github.com/nicholasoxford/robust-sparse-rulers/tree/434d5377abde220ecfec7f528e31163661e39750) passed [both Linux jobs](https://github.com/nicholasoxford/robust-sparse-rulers/actions/runs/52619747740). The [Zenodo record](https://zenodo.org/records/25770000) preserves the exact source ZIP, paper, TeX and citation file. The manuscript and verification scope below describe that 4.19.0 release.
+
+**Additional formalization.** A [separate Lean 4.35.0 branch](https://github.com/nicholasoxford/robust-sparse-rulers/tree/8dcba91eba3cd029e629e0c720d94c362f148694) adds a direct certificate for the radius-27 Cartesian upper bound. The [Linux comparison](https://github.com/nicholasoxford/robust-sparse-rulers/actions/runs/52620065075) passed for [nine theorems and four definitions](https://github.com/nicholasoxford/robust-sparse-rulers/blob/8dcba91eba3cd029e629e0c720d94c362f148694/Challenge.lean). This is a candidate for Palomar. No registry acceptance is claimed.
+
 Download [the offline lab](https://github.com/nicholasoxford/robust-sparse-rulers/releases/download/v1.0.0/Planar-Lab.html) and open it in a browser. No server or network connection is needed for the lab. Select a layout, choose *Target eight*, and then choose *Break with nine*. You can also click individual sensors and select any nonzero displacement in the map.
 
 ## Main results

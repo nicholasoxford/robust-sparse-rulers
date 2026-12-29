@@ -7,6 +7,7 @@ authors:
     given-names: Nicholas
     orcid: "https://orcid.org/0009-0002-1234-468X"
 version: "1.0.0"
+commit: "434d5377abde220ecfec7f528e31163661e39750"
 date-released: 2026-12-29
 doi: "10.5281/zenodo.25770000"
 license: Apache-2.0
