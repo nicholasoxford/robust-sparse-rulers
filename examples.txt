@@ -1,0 +1,33 @@
+Reference A and digit set {0,1} modulo 3
+A: 15 sites, span 29, two-loss prefix 12, 105 attacks
+  Exact surviving prefix counts: {12: 2, 13: 1, 27: 4, 28: 23, 29: 75}
+X = 3A+{0,1}: 30 sites, span 88, two-loss prefix 82, 435 attacks
+  Exact surviving prefix counts: {82: 4, 84: 4, 85: 54, 87: 50, 88: 323}
+Y = X with two additions: 32 sites, span 88, two-loss prefix 86, 496 attacks
+  Exact surviving prefix counts: {86: 4, 87: 58, 88: 434}
+  Missing marks forced at lag 86: [2, 86]
+  Ternary optimum prefix at budgets 0, 1, 2: [82, 85, 86]
+  Repaired locations: [0, 1, 2, 3, 4, 6, 7, 18, 19, 21, 22, 24, 25, 45, 46, 48, 49, 51, 52, 72, 73, 75, 76, 78, 79, 81, 82, 84, 85, 86, 87, 88]
+  A: all lag-13 pairs: [(2, 15), (15, 28), (16, 29)]
+  X: disjoint lag-39 witnesses: [(6, 45), (46, 85), (49, 88)]
+
+Generic patch with seed A and k=3; n=30m-3, span=n+2
+m  core  raw_size  raw_prefix  added  final_size  protected  span
+ 3    81        30          82      4          34         87    89
+ 7   189        45         192     12          57        207   209
+13   351        60         354     16          76        387   389
+21   567        75         571     25         100        627   629
+31   837        90         849     29         119        927   929
+
+Four seeds, four thickening factors, five moduli
+  Lift tests: 80
+  Generic patch tests: 280
+
+All admissible (seed, g) with 1 <= span <= 12 and a >= max(1,g-1)
+  Fixed-base exact repair tests: 2613
+  Repair budgets tested: 3420
+  Curves independently optimized by enumeration (span <= 6): 49
+  Counts by g: {1: 1990, 2: 457, 3: 118, 4: 34, 5: 10, 6: 3, 7: 1}
+  Also checked by literal deletions (span <= 6, g <= 3): 48
+  Edge case a=1, g=2: add 2 to [0, 1, 3, 4, 6, 7] to protect 1..6
+All checks passed.

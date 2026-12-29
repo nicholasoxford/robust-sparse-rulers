@@ -1,0 +1,8 @@
+Building and rerunning local search
+Rechecking every vector and regenerating formal certificates
+Regenerating the two one-dimensional exclusions
+27 lags, 24961 nodes, 12481 leaves, 188 blocks
+26 lags, 24921 nodes, 12461 leaves, 188 blocks
+Checking the ternary repair curves
+Enumerating small cases of the dense theorems
+All regenerated files agree byte for byte.

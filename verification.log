@@ -1,0 +1,79 @@
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+Checking Lift
+Checking Kernel
+Checking Sound
+Checking Checks00
+Checking Checks01
+Checking Extend
+Checking Lower
+Checking Checks02
+Checking Checks03
+Checking Checks04
+Checking Dense
+Checking Checks05
+Checking Checks06
+Checking Checks07
+Checking Nominal
+Checking Checks08
+Checking Checks09
+Checking Short
+Checking Checks10
+'Ruler.short_forced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ruler.short_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ruler.short_nominal' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking General
+'Ruler.lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ruler.upgrade' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ruler.footprint' depends on axioms: [propext, Quot.sound]
+'Ruler.dense' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ruler.nominal' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Plane
+Checking Attainment
+Checking Roots
+'Ruler.plane' depends on axioms: [propext, Quot.sound]
+'Ruler.plane_survives' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ruler.corner_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ruler.panel_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking PanelCheck
+Checking Results
+'Factor.lower27' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Factor.lower26' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Factor.optimum27' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Factor.optimum26' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Cartesian
+'Ruler.cartesian_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Square27
+Checking Square26
+'Ruler.Square26.planar211' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ruler.Square26.radius_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ruler.Square27.planar218' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ruler.Square27.radius_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Replayed Lift (30 declarations read)
+Replayed Extend (20 declarations read)
+Replayed Lower (61 declarations read)
+Replayed Dense (94 declarations read)
+Replayed Nominal (58 declarations read)
+Replayed Short (46 declarations read)
+Replayed General (6 declarations read)
+Replayed Plane (156 declarations read)
+Replayed PanelCheck (63 declarations read)
+Replayed Kernel (14 declarations read)
+Replayed Sound (18 declarations read)
+Replayed Checks00 (72 declarations read)
+Replayed Checks01 (72 declarations read)
+Replayed Checks02 (72 declarations read)
+Replayed Checks03 (72 declarations read)
+Replayed Checks04 (72 declarations read)
+Replayed Checks05 (72 declarations read)
+Replayed Checks06 (72 declarations read)
+Replayed Checks07 (72 declarations read)
+Replayed Checks08 (72 declarations read)
+Replayed Checks09 (72 declarations read)
+Replayed Checks10 (32 declarations read)
+Replayed Attainment (195 declarations read)
+Replayed Roots (378 declarations read)
+Replayed Results (6 declarations read)
+Replayed Cartesian (10 declarations read)
+Replayed Square26 (75 declarations read)
+Replayed Square27 (76 declarations read)
+All nineteen results found in replayed environment.

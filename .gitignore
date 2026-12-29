@@ -1,0 +1,9 @@
+.DS_Store
+__pycache__/
+.lake/
+*.olean
+*.ilean
+*.aux
+*.out
+*.synctex.gz
+Robust-Rulers.log

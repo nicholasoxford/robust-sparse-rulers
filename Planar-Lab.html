@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eight failures · Planar sensor lab</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#f6f7f3;color:#152c3c;font:15px/1.48 system-ui,sans-serif}
+main{max-width:1170px;margin:auto;padding:24px 30px 32px}header,.toolbar,.bar,.legend,.targets,.metric{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding-bottom:21px}h1{font:normal 39px/1.08 Georgia,serif;letter-spacing:-1px;margin:8px 0} h2{font-size:17px;margin:0} p{margin:4px 0 12px;color:#47616f}
+.over{font-size:11px;font-weight:750;color:#006962;letter-spacing:1.6px;text-transform:uppercase}
+button,select{font:inherit;font-size:14px;font-weight:600;color:inherit;background:white;border:1px solid #c4d1d1;padding:9px 12px;border-radius:6px;cursor:pointer} select{appearance:none;-webkit-appearance:none;max-width:100%;min-width:235px;padding:11px 27px 11px 12px;line-height:22px;font-size:15px} header label{position:relative}header label:after{content:"⌄";position:absolute;bottom:14px;right:12px;pointer-events:none} .legend{margin-top:9px}button:hover,select:hover{border-color:#007b74}
+button:focus-visible,canvas:focus-visible{outline:3px solid #ed952c}button.main{background:#006962;border-color:#006962;color:#fff}button.main:hover{background:#00504a}button.danger{color:#a43f18} 
+.wrap{display:grid;grid-template-columns:1.23fr 1fr;gap:20px}.card{background:white;border-radius:12px;border:1px solid #d9e2df;padding:18px 22px;min-width:0}
+#board,#heat{display:block;max-width:100%;aspect-ratio:1;cursor:crosshair;touch-action:manipulation;margin:auto}
+#board{width:100%;max-width:535px}#heat{width:min(280px,100%)}
+.legend{justify-content:center;gap:17px;color:#46606b;font-size:12px}.legend i{display:inline-block;width:9px;height:9px;background:#294758;border-radius:50%;margin-right:6px}
+.legend .on{background:#008e84}.legend .bad{background:#c14720}.toolbar{justify-content:flex-start;gap:8px;margin-top:16px}
+.bar{margin:0 0 7px} .metric{gap:6px;padding:12px 0;border-bottom:1px solid #dce4e0;margin-bottom:14px}.metric span{font-size:12px;color:#48606b}
+.metric b{display:block;font-size:clamp(23px,3vw,30px);font-weight:600;letter-spacing:-.9px;color:#006962}
+.mono{font:13px ui-monospace,monospace;color:#43616b}.targets{font-size:13px;padding:12px 0 0;margin-top:10px;border-top:1px solid #dde4e2}
+.targets b{font-size:18px}.hint{font-size:13px;margin:5px 0}#status{font-weight:650;letter-spacing:-.25px;font-size:16px;color:#006962}.bottom{font-size:13px;margin:18px 4px 0;color:#47616f}
+@media(max-width:840px){.wrap{grid-template-columns:1fr}main{padding:16px}.card{padding:16px} h1{font-size:32px}header{gap:5px}.legend{gap:10px}#heat{width:min(310px,100%)}}
+</style>
+</head><body><main>
+<header><div><div class="over">Planar sensor lab &nbsp; / &nbsp; Nicholas Oxford</div>
+<h1>Can you erase a spacing?</h1>
+<p>Any eight sensors can fail. A carefully chosen ninth can open a gap.</p></div>
+<label><span class="over">Array layout</span><br><select id="layout">
+<option value="211">29 × 29 &nbsp;·&nbsp; 211 sensors</option><option value="225a">29 × 29 &nbsp;·&nbsp; 225 Cartesian</option>
+<option value="218">30 × 30 &nbsp;·&nbsp; 218 sensors</option><option value="225b">30 × 30 &nbsp;·&nbsp; 225 Cartesian</option></select></label>
+</header>
+<div class="wrap">
+<section class="card">
+<div class="bar"><h2>Sensor positions</h2><span class="mono" id="hover">Select a sensor</span></div>
+<p class="hint">Click a sensor to fail or restore it. Green lines connect surviving pairs at the selected displacement.</p>
+<canvas id="board" width="1120" height="1120" tabindex="0" aria-label="Sensor field. Arrow keys move the cursor, space toggles a sensor."></canvas>
+<div class="legend"><span><i></i>Active</span><span><i class="on"></i>Selected pair</span><span style="color:#bd491e">✕ &nbsp;Failed</span></div>
+<div class="toolbar"><button class="main" id="eight">Target eight</button><button class="danger" id="nine">Break with nine</button><button id="random">Random eight</button><button id="reset">Restore all</button></div>
+</section>
+<section class="card">
+<div id="status" role="status"></div>
+<div class="metric"><span>Failed sensors<b id="failed"></b></span><span>Covered vectors<b id="covered"></b></span><span>Square radius<b id="radius"></b></span></div>
+<div class="bar"><h2>Spacing map</h2><span id="mapspan" class="mono"></span></div>
+<p class="hint">Select any cell to inspect its horizontal and vertical offset. The center represents zero and is excluded.</p>
+<canvas id="heat" width="660" height="660" tabindex="0" aria-label="Signed displacement map. Arrow keys select a vector."></canvas>
+<div class="legend"><span><i class="on"></i>Present</span><span><i class="bad"></i>Missing</span><span>◆ &nbsp;Selected</span></div>
+<div class="targets"><span>Offset <b id="offset"></b></span><span>Pairs <b id="count"></b></span><span>Disjoint <b id="matching"></b></span></div>
+<p id="notes" class="hint"></p></section>
+</div>
+<p class="bottom"><strong>Why nine?</strong> Only nine starting positions fit the upper-right corner displacement. Select “Target eight” to leave one pair, then “Break with nine” to erase it. Each layout has at least nine disjoint pairs at every required displacement before failures. The displayed coverage is recalculated from surviving sites. This is a geometric model of sensor loss.</p>
+</main>
+<script>
+"use strict";
+const $=s=>document.getElementById(s), data={"211": [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [0, 15], [0, 25], [0, 26], [0, 27], [0, 28], [1, 0], [1, 1], [1, 2], [1, 3], [1, 4], [1, 5], [1, 20], [1, 23], [1, 24], [1, 25], [1, 26], [1, 27], [1, 28], [2, 0], [2, 1], [2, 2], [2, 3], [2, 22], [2, 25], [2, 26], [2, 27], [2, 28], [3, 0], [3, 1], [3, 2], [3, 3], [3, 4], [3, 24], [3, 25], [3, 26], [3, 27], [3, 28], [4, 0], [4, 1], [4, 2], [4, 3], [4, 25], [4, 26], [4, 27], [4, 28], [5, 0], [5, 1], [5, 2], [5, 3], [5, 26], [5, 27], [5, 28], [6, 0], [6, 1], [6, 3], [6, 26], [6, 27], [6, 28], [7, 1], [7, 2], [7, 26], [7, 27], [8, 0], [8, 2], [8, 4], [8, 10], [8, 26], [8, 28], [9, 1], [9, 7], [9, 18], [9, 26], [9, 27], [10, 2], [10, 20], [10, 26], [11, 2], [11, 4], [11, 5], [11, 9], [11, 18], [11, 22], [11, 26], [12, 2], [12, 26], [13, 2], [13, 6], [13, 13], [13, 21], [13, 26], [14, 5], [14, 8], [14, 26], [15, 2], [15, 10], [15, 12], [15, 17], [15, 23], [15, 26], [16, 2], [16, 5], [16, 9], [16, 26], [17, 2], [17, 8], [17, 15], [17, 17], [17, 21], [17, 22], [17, 26], [18, 2], [18, 12], [18, 26], [19, 4], [19, 6], [19, 17], [19, 23], [19, 26], [20, 2], [20, 6], [20, 9], [20, 10], [20, 14], [20, 26], [21, 2], [21, 12], [21, 15], [21, 18], [21, 19], [21, 21], [21, 26], [22, 2], [22, 5], [22, 7], [22, 16], [22, 20], [23, 3], [23, 8], [23, 11], [23, 13], [23, 22], [23, 25], [23, 26], [24, 4], [24, 8], [24, 13], [25, 15], [25, 20], [25, 22], [26, 0], [26, 1], [26, 2], [26, 3], [26, 5], [26, 6], [26, 7], [26, 9], [26, 10], [26, 11], [26, 12], [26, 13], [26, 14], [26, 15], [26, 16], [26, 17], [26, 18], [26, 19], [26, 20], [26, 21], [26, 22], [26, 23], [26, 24], [26, 26], [26, 27], [26, 28], [27, 0], [27, 1], [27, 2], [27, 4], [27, 5], [27, 6], [27, 7], [27, 8], [27, 9], [27, 10], [27, 11], [27, 12], [27, 14], [27, 16], [27, 17], [27, 18], [27, 19], [27, 21], [27, 22], [27, 23], [27, 24], [27, 25], [27, 26], [27, 27], [27, 28], [28, 0], [28, 1], [28, 2], [28, 26], [28, 27], [28, 28]], "218": [[0, 0], [0, 1], [0, 2], [0, 24], [0, 25], [0, 26], [0, 27], [0, 28], [0, 29], [1, 0], [1, 1], [1, 2], [1, 6], [1, 7], [1, 18], [1, 19], [1, 20], [1, 21], [1, 22], [1, 23], [1, 24], [1, 25], [1, 26], [1, 27], [1, 28], [1, 29], [2, 0], [2, 1], [2, 2], [2, 8], [2, 10], [2, 11], [2, 13], [2, 15], [2, 16], [2, 17], [2, 18], [2, 19], [2, 20], [2, 21], [2, 22], [2, 23], [2, 24], [2, 25], [2, 26], [2, 27], [2, 28], [2, 29], [3, 1], [3, 2], [3, 24], [3, 26], [3, 27], [3, 28], [3, 29], [4, 1], [4, 2], [4, 3], [4, 7], [4, 8], [4, 12], [4, 21], [4, 26], [4, 28], [5, 1], [5, 2], [5, 5], [5, 13], [5, 15], [5, 28], [6, 1], [6, 4], [6, 9], [6, 11], [7, 2], [7, 4], [7, 9], [7, 13], [7, 17], [7, 28], [8, 1], [8, 2], [8, 5], [8, 10], [9, 1], [9, 4], [9, 6], [9, 15], [10, 1], [10, 4], [10, 7], [10, 12], [11, 1], [11, 2], [11, 6], [11, 11], [12, 1], [12, 2], [12, 3], [12, 11], [12, 12], [13, 1], [13, 2], [13, 8], [13, 9], [14, 1], [14, 2], [14, 5], [15, 1], [15, 2], [15, 7], [15, 10], [15, 14], [16, 2], [16, 3], [16, 6], [16, 13], [17, 1], [17, 2], [17, 8], [17, 9], [18, 1], [18, 2], [18, 5], [18, 11], [18, 13], [19, 1], [19, 2], [19, 7], [19, 10], [20, 1], [20, 2], [20, 8], [20, 15], [20, 27], [21, 1], [21, 5], [21, 7], [21, 13], [22, 1], [22, 3], [22, 4], [22, 11], [22, 18], [22, 21], [22, 28], [23, 1], [23, 2], [23, 5], [23, 10], [23, 13], [23, 28], [24, 1], [24, 2], [24, 6], [24, 16], [24, 28], [25, 1], [25, 2], [25, 8], [25, 10], [25, 28], [26, 1], [26, 2], [26, 25], [26, 26], [26, 27], [26, 28], [27, 0], [27, 1], [27, 2], [27, 7], [27, 8], [27, 11], [27, 12], [27, 13], [27, 14], [27, 15], [27, 16], [27, 17], [27, 18], [27, 19], [27, 20], [27, 21], [27, 22], [27, 23], [27, 24], [27, 25], [27, 26], [27, 27], [27, 28], [27, 29], [28, 0], [28, 1], [28, 2], [28, 6], [28, 19], [28, 20], [28, 21], [28, 22], [28, 23], [28, 24], [28, 25], [28, 26], [28, 27], [28, 28], [28, 29], [29, 0], [29, 1], [29, 2], [29, 5], [29, 23], [29, 24], [29, 25], [29, 26], [29, 27], [29, 28], [29, 29]]}, axes=[[0,1,2,3,4,5,8,12,13,17,21,22,26,27,28],[0,1,2,3,5,6,7,16,18,19,20,26,27,28,29]];
+const id=(x,y)=>x*100+y, teal="#00897e", navy="#294758", red="#c14720";
+let W,n,L,points,exists,lost,dx,dy,cur,offsets;
+const corner=()=>{dx=dy=n};
+function load(){
+ let val=$('layout').value; W=val=='211'||val=='225a'?29:30;n=W-3;L=2*n+1;
+ let a=axes[W-29];points=(data[val]||a.flatMap(x=>a.map(y=>[x,y]))).slice().sort(([x,y],[u,v])=>x-u||y-v);
+ exists=new Set(points.map(p=>id(...p)));cur=null;lost=new Set();corner();render();
+}
+function render(){
+ const ok=points.filter(p=>!lost.has(id(...p)));let map=new Uint16Array(L*L);
+ for(let [x,y] of ok)for(let [u,v] of ok)if(Math.abs(u-x)<=n&&Math.abs(v-y)<=n)map[(u-x+n)*L+v-y+n]++;
+ let covered=0,r=n;
+ for(let i=0;i<L;i++)for(let j=0;j<L;j++)if(i!=n||j!=n){
+ if(map[i*L+j])covered++;else r=Math.min(r,Math.max(Math.abs(i-n),Math.abs(j-n))-1);
+ }
+ offsets=map;$('failed').textContent=lost.size;$('covered').textContent=covered.toLocaleString('en-US');$('radius').textContent=r;
+ $('mapspan').textContent='−'+n+' to +'+n;
+ let miss=L*L-1-covered;$('status').textContent=miss?miss+' signed displacements missing':'All required spacings survive';
+ $('status').style.color=miss?red:teal;draw();
+}
+function draw(){
+ let B=$('board'),b=B.getContext('2d'),side=B.width,inc=side/(W+1),X=x=>(x+1)*inc,Y=y=>(W-y)*inc;
+ b.clearRect(0,0,side,side);b.strokeStyle="#dce5e3";b.lineWidth=1.5;b.font="23px system-ui";b.fillStyle='#47616f';
+ for(let i=0;i<W;i++){b.beginPath();b.moveTo(X(i),Y(0));b.lineTo(X(i),Y(W-1));b.moveTo(X(0),Y(i));b.lineTo(X(W-1),Y(i));b.stroke();
+ if(i===0||i===W-1||i%5===0&&i<W-3){b.textAlign='center';b.fillText(i,X(i),side-8);b.textAlign='right';b.fillText(i,inc-14,Y(i)+7);}}
+ let match=new Set(),sel=new Set(),k=0;
+ for(let [x,y] of points){
+ let p=id(x,y),q=id(x+dx,y+dy);
+ if(!exists.has(q)||lost.has(p)||lost.has(q))continue;
+ sel.add(p);sel.add(q);
+ if(!match.has(p)&&!match.has(q)){k++;match.add(p);match.add(q)}
+ b.beginPath();b.moveTo(X(x),Y(y));b.lineTo(X(x+dx),Y(y+dy));b.strokeStyle="#00897e66";b.lineWidth=3;b.stroke();
+ }
+ for(let [x,y] of points){
+ let i=id(x,y),a=X(x),c=Y(y);b.beginPath();
+ if(lost.has(i)){b.moveTo(a-8,c-8);b.lineTo(a+8,c+8);b.moveTo(a+8,c-8);b.lineTo(a-8,c+8);b.strokeStyle=red;b.lineWidth=5;b.stroke()}
+ else {b.arc(a,c,sel.has(i)?12.4:8.8,0,Math.PI*2);b.fillStyle=sel.has(i)?teal:navy;b.fill();b.strokeStyle="white";b.lineWidth=2;b.stroke()}
+ }
+ if(cur){b.strokeStyle="#e29629";b.lineWidth=3;b.strokeRect(X(cur[0])-15,Y(cur[1])-15,30,30)}
+ const H=$('heat'),h=H.getContext('2d'),c=H.width/L;h.fillStyle="#fff";h.fillRect(0,0,H.width,H.height);
+ for(let x=0;x<L;x++)for(let y=0;y<L;y++){let w=offsets[x*L+y];h.fillStyle=x==n&&y==n?"#eff1ed":w==0?red:w<3?"#91c8bd":w<9?"#60b5a7":w<16?"#249688":"#006962";
+ let a=x*c,b=(L-1-y)*c;h.fillRect(a,b,c-.7,c-.7);
+ if(w==0&&!(x==n&&y==n)){h.fillRect(Math.max(0,Math.min(H.width-c*1.6,a-.3*c)),Math.max(0,Math.min(H.height-c*1.6,b-.3*c)),c*1.6,c*1.6)}}
+ h.save();h.translate((dx+n+.5)*c,(n-dy+.5)*c);h.rotate(Math.PI/4);h.fillStyle="#ffcf55";h.strokeStyle=navy;h.lineWidth=2;h.fillRect(-.52*c,-.52*c,c*1.04,c*1.04);h.strokeRect(-.52*c,-.52*c,c*1.04,c*1.04);h.restore();
+ $('offset').textContent='('+dx+', '+dy+')';$('count').textContent=offsets[(dx+n)*L+dy+n];$('matching').textContent=k;
+ $('notes').textContent=k===0?'This displacement has disappeared. Its reverse is missing too.':k===1?'One more targeted failure can erase this displacement.':k+' more targeted failures are needed to erase this displacement.';
+}
+const clamp=(i,h)=>Math.max(0,Math.min(i,h));
+function cell(ev,board){let r=ev.currentTarget.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width,y=(ev.clientY-r.top)/r.height;
+ return board?[Math.round(x*(W+1))-1,W-Math.round(y*(W+1))]:[clamp(Math.floor(x*L),L-1)-n,n-clamp(Math.floor(y*L),L-1)]}
+function toggle(p){let i=id(...p);if(!exists.has(i))return;lost.has(i)?lost.delete(i):lost.add(i);render()}
+$('board').onclick=e=>toggle(cell(e,true));
+$('board').onmousemove=e=>{let p=cell(e,true);$('hover').textContent=exists.has(id(...p))?'('+p.join(', ')+')':'Select a sensor'};
+$('board').onmouseleave=()=>$('hover').textContent='Select a sensor';
+$('heat').onclick=e=>{let [x,y]=cell(e,false);if(x||y){dx=x;dy=y;draw()}};
+function target(z){lost=new Set(Array.from({length:z},(_,i)=>id(i%3,Math.floor(i/3))));corner();render()}
+$('eight').onclick=()=>target(8);$('nine').onclick=()=>target(9);$('reset').onclick=()=>target(0);
+$('random').onclick=()=>{lost.clear();while(lost.size<8)lost.add(id(...points[Math.floor(Math.random()*points.length)]));render()};
+$('layout').onchange=load;
+for(let key of ['board','heat'])$(key).onkeydown=e=>{let board=key=='board';if(board&&!cur)cur=[0,0];if(e.key==' '&&board){e.preventDefault();toggle(cur);return}
+ let v={ArrowUp:[0,1],ArrowDown:[0,-1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(!v)return;e.preventDefault();
+ if(board){cur=cur.map((x,i)=>clamp(x+v[i],W-1));$('hover').textContent='('+cur.join(', ')+')'}
+ else {dx=clamp(dx+n+v[0],2*n)-n;dy=clamp(dy+n+v[1],2*n)-n;if(dx==0&&dy==0)[dx,dy]=v}draw()};
+$('board').onblur=()=>{cur=null;draw()};load();
+</script></body></html>

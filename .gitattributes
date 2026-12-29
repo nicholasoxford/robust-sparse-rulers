@@ -1,0 +1,3 @@
+# Keep generated CSV (CRLF), evidence and proof files byte-exact.
+* -text
+*.pdf binary

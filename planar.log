@@ -1,0 +1,10 @@
+Row sizes: [9, 17, 22, 7, 9, 6, 4, 6, 4, 4, 4, 4, 5, 4, 3, 5, 4, 4, 5, 4, 5, 4, 7, 6, 5, 5, 6, 24, 15, 11]
+planar218: 218 sites, radius 27, 3024 signed displacements, minimum 9 disjoint pairs, 430 signed displacements attain it.
+Row sizes: [10, 13, 9, 10, 8, 7, 6, 4, 6, 5, 3, 7, 2, 5, 3, 6, 4, 7, 3, 5, 6, 7, 5, 7, 3, 3, 26, 25, 6]
+planar211: 211 sites, radius 26, 2808 signed displacements, minimum 9 disjoint pairs, 318 signed displacements attain it.
+Weak lags of the factor: []
+Cartesian: 225 sites, radius 26, 2808 signed displacements, minimum 9 disjoint pairs, 1024 signed displacements attain it.
+M_3(26) >= 15. Checked 490,314 endpoint-forced candidates of size 14.
+Weak lags of the factor: [11]
+Cartesian: 225 sites, radius 27, 3024 signed displacements, minimum 9 disjoint pairs, 1296 signed displacements attain it.
+M_3(27) >= 15. Checked 735,471 endpoint-forced candidates of size 14.

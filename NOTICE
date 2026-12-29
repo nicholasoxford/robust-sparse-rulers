@@ -1,0 +1,18 @@
+The cost of fault tolerance in restricted sparse rulers
+Copyright 2026 Nicholas Oxford
+https://github.com/nicholasoxford/robust-sparse-rulers
+
+Apache License 2.0 applies to code, proof sources, lab implementation,
+documentation and verification logs. See LICENSE. The paper, TeX, diagrams
+and accompanying numerical layout and pair tables use CC BY 4.0 as described
+in PAPER-LICENSE.md. The numerical data describe mathematical constructions.
+These notices apply only to rights held by the author.
+
+Nicholas Oxford proposed the two-failure study and its extension to products
+and general bounds. OpenAI ChatGPT and Codex developed the arguments,
+formalization, programs and manuscript. Codex also prepared the release and
+additional checks. See the paper for attribution, including the 15-site
+starting example from the family of Zhu, Wang and Li studied by Patwari,
+Bhattacharyya and Nagarajan (arXiv:2509.07442v2). That example is the
+27-lag nominal witness in FactorProof/Attainment.lean. No endorsement by
+those authors is implied.

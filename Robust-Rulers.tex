@@ -1,0 +1,546 @@
+% Self-contained pdfLaTeX manuscript. Compile twice for cross-references.
+\documentclass[11pt,reqno,letterpaper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb,booktabs,graphicx,tikz}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=6.02in,textheight=8.74in,headheight=14pt,
+  headsep=19pt,footskip=25pt,centering]{geometry}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{1C252A}
+\definecolor{sea}{HTML}{174D67}
+\definecolor{slate}{HTML}{354653}
+\definecolor{ochre}{HTML}{9F431C}
+\hypersetup{colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,
+  pdfauthor={Nicholas Oxford},
+  pdftitle={The cost of fault tolerance in restricted sparse rulers},
+  pdfsubject={Restricted difference bases, disjoint representations and sensor deletion},
+  pdfkeywords={sparse rulers, difference bases, coarrays, matching, Lean 4}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\fl}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\Leb}{\mathrm{Leb}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newcommand{\step}[1]{\par\smallskip\noindent\emph{#1.}\enspace}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\parindent}{1.3em}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\raggedbottom
+\makeatletter
+\renewcommand{\@settitle}{\begin{center}\LARGE\bfseries\@title\end{center}}
+\renewcommand{\@setauthors}{\begin{center}\large\scshape\authors\end{center}}
+\makeatother
+
+\title[Fault tolerance in restricted sparse rulers]{The cost of fault tolerance\\[2pt] in restricted sparse rulers}
+\author{Nicholas Oxford}
+\date{December 29, 2026. Version 1.0.0. CC BY 4.0}
+\thanks{Verification files at \doi{10.5281/zenodo.25770000}.
+\href{https://github.com/nicholasoxford/robust-sparse-rulers}{Source repository and planar lab}.
+See Section~\ref{sec:check} for the scope of the Lean proofs and the disclosure of AI use.}
+\subjclass[2020]{Primary 05B10, 11B13. Secondary 05C70, 05D40}
+\keywords{Restricted difference basis, sparse ruler, difference coarray, matching, sensor failure, formal verification}
+
+\begin{document}
+\begin{abstract}
+On $n+g$ consecutive integer sites, let $M_g(n)$ be the least number of marks representing each difference $1,\ldots,n$ at least $g$ times. Let $R_g(n)$ be the least number retaining these differences after any $g-1$ deletions. We determine $M_g(n)$ for $n\le3g$ and $R_g(n)$ for $n\le5g+1$, including the feasibility threshold. The ratio $R_g(n)/M_g(n)$ equals $6/5$ at $n=2g$ for even $g$ and tends to one whenever $g=o(n)$. A modular product converts repeated representations into disjoint pairs. On square grids of side 29 and 30 we construct layouts of 211 and 218 marks retaining all nonzero displacements of maximum norm at most 26 and 27, respectively, after any eight deletions. Each Cartesian layout with the corresponding guarantee requires at least 225 marks. Lean~4 checks the short-grid formulas and both planar separations. The limit and the general repair formula have written proofs.
+\end{abstract}
+\maketitle
+\vspace{-1.35\baselineskip}
+
+\section{Introduction}\label{sec:intro}
+
+A single sensor failure can erase several measurements of the same spacing. Patwari, Bhattacharyya and Nagarajan \cite[Sec.~V.A and Appendix~A]{patwari} analyzed this example from the multiple-fold family of Zhu, Wang and Li \cite{zhu}. It has marks
+\begin{equation}\label{eq:seed}
+ A=\{0,1,2,6,7,8,15,16,17,24,25,26,27,28,29\}.
+\end{equation}
+At spacing 13 its three pairs are $(2,15)$, $(15,28)$ and $(16,29)$. Thus the failure pair $\{15,16\}$ identified in \cite{patwari} destroys this spacing. This example suggests a quantitative question. On a fixed grid, how many additional marks does it cost to replace a multiplicity requirement by a guarantee against arbitrary deletions?
+
+\subsection{The two minima}
+For grid sites write $[u,v)=\{x\in\mathbb Z:u\le x<v\}$. Let $n,g\ge1$ be integers. For $S\subseteq[0,n+g)$ define
+\[
+ w_S(d)=|\{x\in S:x+d\in S\}|.
+\]
+Call $S$ \emph{nominal} if $w_S(d)\ge g$ for every $1\le d\le n$. Call it \emph{robust} if $w_{S\setminus F}(d)\ge1$ for every such $d$ and every $F\subseteq S$ with $|F|<g$. The endpoints may fail. Write $M_g(n)$ and $R_g(n)$ for the respective minima of $|S|$, with the convention $\min\varnothing=+\infty$. For a fixed budget, the \emph{robust prefix} is the largest protected lag range $1,\ldots,n$, measured by its length (possibly zero).
+
+\begin{lemma}[Disjoint pairs]\label{th:paths}
+Robustness holds exactly when each lag has $g$ pairs with all $2g$ endpoints distinct. In particular $M_g(n)\le R_g(n)$.
+\end{lemma}
+\begin{proof}
+At a fixed positive lag $d$, the edges $\{x,x+d\}$ split into paths, one for each uninterrupted run in a residue class modulo $d$. On a path of $v$ vertices, alternate edges give a matching of size $\lfloor v/2\rfloor$, and the even-numbered vertices in path order meet every edge. Summing proves that the fewest deletions killing the lag equal the largest matching size.
+\end{proof}
+
+There are just $g$ possible starts for lag $n$. Thus both conditions force
+\begin{equation}
+ [0,g)\cup[n,n+g)\subseteq S. \label{ends}
+\end{equation}
+This explains the choice of grid. The span $n+g-1$ is the least that permits the nominal requirement. Even the full grid can fail the robust requirement.
+
+\subsection{Main results}
+Theorems~\ref{th:nom} and~\ref{th:rob} give exact formulas on short grids. At $n=2g$ and even $g$, robustness costs one extra mark for every five in a smallest nominal layout. For a sublinear failure budget the relative cost vanishes. In fact, Corollary~\ref{th:sub} gives
+\[
+ \frac{R_g(n)}{M_g(n)}\longrightarrow 1 \qquad (n\to\infty,\ g=o(n)).
+\]
+The key step is Theorem~\ref{th:lift}. A modular product separates the endpoints of a family of representations, even when the original pairs overlap. Theorem~\ref{th:uniform} gives a quantitative estimate for growing $g$.
+
+In higher dimensions the product structure itself can impose a cost. Theorem~\ref{th:plane} compares arbitrary layouts with products of one-dimensional sets. In two finite examples we save seven and fourteen sensors while meeting the largest possible square of displacements for an eight-failure budget. Products of the planar examples yield a separation in every even dimension.
+
+\subsection{Related work}
+Liu and Vaidyanathan \cite{liu} study the effect of failure sets on a difference coarray. Kunchala and Patwari \cite{kunchala} search for robust minimum-redundancy arrays at fixed sensor counts. In the one-failure case Castro \cite[Lemma~1]{castro} gives the two-disjoint-pair criterion and studies feasibility at fixed apertures. His test below diameter $D$ is our $g=2$, $n=D-1$ test for sets of span $D$. It also agrees, for at least four marks, with protecting the endpoints and requiring all distances through $D$ under one interior deletion \cite[Lemma~1]{kubo}. Indeed, a sole pair below the diameter has an interior endpoint, and two intersecting pairs meet at an interior mark. We compare minima on the same shortest nominal grid for general $g$, allowing arbitrary simultaneous deletions.
+
+Singer's modular difference sets \cite{singer} already enter robust array design. Liu and Vaidyanathan \cite[Thm.~2 and Remark~1]{composite} combine a minimum-fragility seed with a Singer array and supplementary end sensors. Schmutz and Tait \cite[Lemmas~3--4]{schmutz} use modular products and carries to preserve multiplicity for unrestricted difference bases. An online argument \cite{patch} treats endpoint completion for ordinary restricted rulers. Our product takes an arbitrary nominal seed, even one with shared endpoints, and gives a matching at \emph{every} required lag for arbitrary $g$. We use all $q+1$ Singer digits throughout. A set of only $q$ digits could represent at most $q(q-1)$ nonzero residues, fewer than the $q^2+q$ required.
+
+Kravitz \cite{kravitz} relates unrestricted difference bases to autocorrelation in a large-multiplicity limit. The supported measure problem in \eqref{lambda} is the square root of the relaxation of Chen and Gu \cite[Prop.~5.2]{chen}. Two recent preprints \cite[Cor.~1.3]{eriksson} and \cite[Thm.~1.1]{transfer} address the passage back to ordinary restricted rulers. The latter also samples disjoint pairs on auxiliary rows. Section~\ref{sec:rate} treats growing multiplicities directly. We isolate the consequence of the ordinary transfer principle separately.
+
+Our results concern integer positions and complete site failures. Inferring angular resolution, sensitivity or coupling losses would require a physical model.
+
+\section{Exact minima on short grids}\label{sec:short}
+
+\begin{theorem}[Nominal minimum]\label{th:nom}
+For $g\ge1$ and $1\le n\le3g$,
+\begin{equation}
+ M_g(n)=
+ \begin{cases}
+ n+g,&n<g,\\
+ 2g+\ceil{(n-g)/2},&g\le n\le3g .
+ \end{cases} \label{nom}
+\end{equation}
+\end{theorem}
+\begin{proof}
+For $n<g$, the forced blocks in \eqref{ends} cover the grid. Otherwise write $m=n-g$ and $B=S\cap[g,n)$, with $s=|B|$. If $m\le g$, at lag $g$ there are at most $g-m$ pairs between the two forced blocks. Each middle mark belongs to at most two more pairs. Hence $2s\ge m$.
+
+If $g\le m\le2g$, write $B[u,v)=|B\cap[u,v)|$. Classify a pair by whether it starts or ends in the middle. This gives
+\begin{align*}
+ g\le w_S(m)&\le B[g,2g)+B[m,n),\\
+ g\le w_S(2g)&\le (2g-m)+B[g,m)+B[2g,n).
+\end{align*}
+Indeed at lag $m$ a start below $g$ ends in $[m,n)$, and all starts are below $2g$. At lag $2g$ a direct crossing starts in $[m-g,g)$. The two bounds add to $2g\le2s+2g-m$.
+
+For equality put $\ell=g+\lceil m/2\rceil$ and take $[0,\ell)\cup[n,n+g)$. For $d\le\ell$ and $0\le i<g$, use start $i$ when $i+d<\ell$ and start $n-\ell+i$ otherwise. The second group ends in the last block. All starts are distinct and below $\ell$ since $2\ell\ge n+g$. For $\ell<d\le n$ use the $g$ starts $n-d+i$.
+\end{proof}
+
+\begin{theorem}[Robust minimum]\label{th:rob}
+Let $n_0=\max(g,2g-2)$. For $1\le n\le5g+1$,
+\begin{equation}
+ R_g(n)=
+ \begin{cases}
+ +\infty,&n<n_0,\\
+ n+g,&n_0\le n<2g,\\
+ 3g+\fl{(n-2g+1)/3},&2g\le n\le5g+1 .
+ \end{cases} \label{rob}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+\step{Short grids}
+If $n<g$ there are fewer than $2g$ sites. If $g\le n<2g-2$, put $d=g-1$. The grid has at most $3d$ sites and every lag-$d$ pair meets $[d,2d)$. These $g-1$ deletions destroy the lag. For $g\le n<2g$, every lag-$g$ pair meets $[g,2g)$, which must therefore be full. Together with \eqref{ends} this forces the whole grid.
+
+When $n_0\le n<2g$, the full grid works. For $d\ge g$ use starts $0,\ldots,g-1$. For $d<g$ the $d$ residue paths together have at least $(n+g-d)/2\ge g-1/2$ disjoint edges, hence at least $g$.
+
+\step{Lower bound for $2g\le n\le5g+1$}
+Write
+\[
+ t=\fl{\frac{n-2g+1}{3}},\qquad n=2g+3t+e,\qquad e\in\{-1,0,1\}.
+\]
+Then $0\le t\le g$ and $t+e\ge0$. Partition the middle interval $[g,n)$ into its outer strips $E_t$ and center $C$, where
+\[
+ E_j=[g,g+j)\cup[n-j,n) \quad(0\le j\le t),\qquad C=[g+t,n-t).
+\]
+For lag $n-j$, just $g-j$ pairs run directly between the forced blocks. Every remaining pair meets $E_j$, so disjointness requires $|S\cap E_j|\ge j$.
+
+Set $a=g+t$. Every lag-$a$ pair meets $C$ with at most one exception. Indeed its start is below $n-t$ and its end is at least $a$. To miss $C$ the start must lie in $[n-t-a,a)=[a+e,a)$. If no such pair occurs, $|S\cap C|\ge g$. Otherwise $e=-1$, $t\ge1$, and the exceptional pair $(a-1,n-t)$ occupies both sites of $E_t\setminus E_{t-1}$. Thus $|S\cap E_t|\ge t+1$ while $|S\cap C|\ge g-1$. In either case \eqref{ends} gives $|S|\ge3g+t$.
+
+\step{Construction} Put $b=n-a$. We have $g\le a\le b$ and $b+g\le2a+1$. Use
+\begin{equation}
+ S=[0,a)\ \cup\ [b,b+g)\ \cup\ [b+a,b+a+g). \label{three}
+\end{equation}
+The three blocks are disjoint and have total size $3g+t$. We give $g$ disjoint pairs for each $1\le d\le n$. Each start $x$ specifies the pair $(x,x+d)$. Empty intervals contribute no starts.
+\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item If $2d\le g$, restrict each block to its first $g$ sites. Each path there has $v\ge2$ vertices and contributes $\lfloor v/2\rfloor\ge v/3$ edges. The three blocks suffice.
+\item If $g<2d\le a$, use starts in $[0,\min(d,g))$ and $[b,b+g-d)$. Within each block the start interval has length at most $d$.
+\item If $a<2d$ and $d\le a$, put $u=a-d<g$. Use $[0,u)$ within the first block, then $[b+u,b+g)$ into the last. Here $u<d$.
+\item If $a<d\le b$, use $[b-d,b+g-d)$ into the middle block. All starts lie in the first block since $b+g-d\le a$.
+\item If $b<d\le n$, put $v=d-b$. Use $[0,g-v)$ into the middle and $[a-v,a-v+\min(v,g))$ into the last. The start intervals are disjoint since $a\ge g$.
+\end{enumerate}
+This proves equality in \eqref{rob}.
+\end{proof}
+
+\begin{remark}
+At $n=2g$ and even $g$, $R_g(n)/M_g(n)=6/5$. More generally if $g\to\infty$ and $2\le n/g\le3$ tends to $\alpha$, the ratio tends to $2(\alpha+7)/(3(\alpha+3))$.
+\end{remark}
+For $g=6$ and $n=12$ the span is 17. The nominal minimum is 15. Robustness under five failures forces all 18 sites to be occupied, as Figure~\ref{fig:dense} illustrates.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.61cm,y=.83cm]
+\foreach \y/\s in {1/Nominal,0/Robust}{
+\node[anchor=east,font=\small,text=slate] at (-.7,\y){\s};
+\draw[slate!45] (0,\y)--(17,\y);
+\foreach \x in {0,...,17}{
+\fill[sea] (\x,\y) circle (3.15pt);
+}}
+\foreach \x in {9,10,11}{
+\draw[slate,fill=white] (\x,1) circle (3.15pt);
+\fill[ochre] (\x,0) ++(-3pt,-3pt) rectangle ++(6pt,6pt);}
+\foreach \x in {0,...,17}
+\node[font=\scriptsize,text=slate] at (\x,-.55) {\x};
+\end{tikzpicture}
+\caption{Optimal layouts for $g=6$ and $n=12$. Squares indicate the three additional sites. In the upper layout the six pairs of lag 6 form three paths, each with two edges. Removing the three middle vertices destroys this lag.}\label{fig:dense}
+\end{figure}
+
+\section{From multiplicity to disjoint pairs}\label{sec:product}
+Fix a positive integer $a$. For a finite set $A$ of nonnegative integers, we require only $w_A(d)\ge g$ for $1\le d\le a$, without a restriction on its span. We may include $d=0$ because $w_A(0)=|A|\ge g$ when $a\ge1$. Let $m\ge2$ and $D\subseteq[0,m)$ have every residue modulo $m$ in $D-D$. Define
+\[
+ X=mA+D=\{mx+u:x\in A,\ u\in D\}.
+\]
+In coordinates $(x,u)$ its occupancy vector is the Kronecker product $\mathbf1_A\otimes\mathbf1_D$. The two factors specify which blocks are used and which positions in a block are occupied. This factorization alone does not certify a matching.
+\begin{theorem}[Disjoint product]\label{th:lift}
+The set $X$ has $|A||D|$ marks. At every lag $1\le d\le ma$ it contains $g$ pairwise vertex-disjoint pairs.
+\end{theorem}
+\begin{proof}
+The count follows from uniqueness of quotient and remainder. Write $d=mq+r$ with $0\le r<m$. If $r>0$, choose $u,v\in D$ and $\epsilon\in\{0,1\}$ so that $u+r=v+m\epsilon$. Then $u\ne v$ and $0\le q+\epsilon\le a$. For $g$ distinct coarse starts $x$ at lag $q+\epsilon$, take
+\begin{equation}
+ (mx+u,\ m(x+q+\epsilon)+v). \label{carry}
+\end{equation}
+All starts are distinct, as are all ends. The two endpoint classes have different residues, even when $q+\epsilon=0$.
+
+If $r=0$, we have $q\ge1$. The cover $D$ contains two distinct digits $u_0,u_1$. For a coarse start $x$ choose $j(x)=\lfloor x/q\rfloor\bmod 2$ and use the pair
+\begin{equation}
+ (mx+u_{j(x)},\ m(x+q)+u_{j(x)}). \label{alternate}
+\end{equation}
+A shared endpoint between two distinct edges requires consecutive starts $x,x+q$. Their digits differ, which rules out the collision. This uses just two digits for an arbitrary multiplicity.
+\end{proof}
+
+\subsection{Increasing the multiplicity}
+For a positive integer $b$, the enlarged seed $bA+[0,b)$ has $bg$ representations at every lag $d$ through $ba$. Indeed, for each offset $0\le i<b$, use the $g$ coarse starts at lag $\lfloor(i+d)/b\rfloor\le a$. The resulting starts $bx+i$ are distinct across offsets. Applying Theorem~\ref{th:lift} protects the enlarged seed against $bg-1$ failures through $mba$.
+
+For the array in \eqref{eq:seed}, we have $w_A(d)\ge3$ through 27. With $m=3$ and $D=\{0,1\}$, the product protects lags through 81. In Figure~\ref{fig:split} the two edges incident to 15 use different digits in \eqref{alternate}, so their endpoints become 45 and 46.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+   sensor/.style={circle,draw=sea,fill=white,minimum size=7.5mm,inner sep=0pt,font=\small},
+   lost/.style={sensor,rectangle,draw=ochre,fill=ochre!9,text=ochre}]
+\node[anchor=west,font=\small,text=slate] at (0,1.2) {Original \enspace$\boldsymbol{d=13}$};
+\node[anchor=west,font=\small,text=slate] at (7.6,1.2) {Product \enspace$\boldsymbol{d=39}$};
+\draw[ochre,line width=.9pt] (.45,.35)--(2.5,.35)--(4.55,.35) (2.5,-.65)--(4.55,-.65);
+\foreach \x/\y/\lab in {.45/.35/2,4.55/.35/28,4.55/-.65/29}
+\node[sensor] at (\x,\y) {\lab};
+\node[lost] at (2.5,.35) {15};
+\node[lost] at (2.5,-.65) {16};
+\node[font=\large,text=slate] at (6.23,0) {$\longrightarrow$};
+\draw[sea,line width=.9pt] (8,.35)--(10,.35) (11.35,.35)--(13.35,.35) (9.68,-.65)--(11.68,-.65);
+\foreach \x/\y/\lab in {8/.35/6,10/.35/45,11.35/.35/46,13.35/.35/85,9.68/-.65/49,11.68/-.65/88}
+\node[sensor] at (\x,\y) {\lab};
+\end{tikzpicture}
+\caption{The original lag-13 pairs and their lag-39 images. The two square vertices meet every original pair. The three selected pairs on the right have six distinct endpoints. Labels give the site coordinates.}\label{fig:split}
+\end{figure}
+
+\subsection{Exact repair of a ternary product}
+Let $A\subseteq[0,a+g)$ have $g$ representations through $a\ge\max(1,g-1)$. Write $X=3A+\{0,1\}$, with span $L=3(a+g)-2$ by \eqref{ends}. For an integer $r\ge0$ let $P(r)$ be the greatest robust prefix obtainable by adding at most $r$ marks to $X$ inside $[0,L+1)$. Existing marks stay fixed.
+\begin{theorem}[Repair curve]\label{th:repair}
+For every integer $r\ge0$,
+\begin{equation}
+ P(r)=\min\{L-g+1,\ 3a+1+3r\}. \label{repair}
+\end{equation}
+\end{theorem}
+\begin{proof}
+The full grid bounds the prefix by $L-g+1$. It suffices to treat $r\le r_*=\lceil 2(g-1)/3\rceil$, since $3r_*\ge 2(g-1)$ and $P$ is nondecreasing. Theorem~\ref{th:lift} protects lags through $3a$. For $d>3a$ put $s=L-d+1\le3g-2$. All pairs under consideration are disjoint because $2d>L$. Their offsets from the left and right ends sum to $s-1$.
+
+Among offsets $0,\ldots,3g-3$ from either end, precisely those congruent to 2 modulo 3 are missing. This follows by lifting the first and last $g$ marks forced by \eqref{ends}. The two offset ranges are disjoint by $a\ge g-1$. Fill the first $\lceil r/2\rceil$ holes from the left and the first $\lfloor r/2\rfloor$ from the right. Each side has $g-1$ holes available. Each end contributes $j=\lfloor s/3\rfloor$ holes among its first $s$ offsets before repair. If $r\le 2j$, both allocations are at most $j$, and if $r\ge 2j$, both are at least $j$. Thus $\max(0,2j-r)$ holes remain in these two ranges. Thus at least
+\[
+ s-\max(0,2\lfloor s/3\rfloor-r)\ \ge\ \min\{s,\lceil s/3\rceil+r\}
+\]
+pairs survive. Up to the proposed prefix we have $s\ge g$ and $s\ge3(g-r)-2$, so the right side is at least $g$.
+
+If $3a+1+3r<L-g+1$, consider the very next lag. Then $s=3(g-r-1)$. A possible pair cannot have holes at both ends since $2+2\not\equiv s-1\pmod 3$. Exactly $s/3=g-r-1$ pairs exist before additions. Each new mark supplies at most one pair at this lag, so $r$ additions are insufficient.
+\end{proof}
+
+For the example in \eqref{eq:seed}, the maximum protected prefix at span 88 is 86. Lag 86 has only three possible starts, so sites 2 and 86 must both be added to $X$ to reach that bound. Table~\ref{tab:repair} records all three repair budgets. The optimality in \eqref{repair} is relative to the prescribed starting set $X$.
+
+\begin{table}[htbp]
+\caption{The ternary product of the array in \eqref{eq:seed} under two failures. The last column counts unordered pairs of failed sites.}\label{tab:repair}
+\centering\small
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Layout & Marks & Span & Two-loss prefix & Failure pairs\\
+\midrule
+Original $A$ from \cite{patwari} &15&29&12&105\\
+$X=3A+\{0,1\}$ &30&88&82&435\\
+$X\cup\{2\}$ &31&88&85&465\\
+$X\cup\{2,86\}$ &32&88&86&496\\
+\bottomrule
+\end{tabular*}
+\end{table}
+\section{Completion and fixed multiplicity}\label{sec:finite}
+
+\begin{lemma}[Endpoint completion]\label{th:tail}
+Suppose $S\subseteq[0,n+k)$ has $k$ disjoint pairs per lag through $p=n-H$, where $H\ge1$. Let $h=\lceil\sqrt{kH}\rceil$ and assume $h+k\le p+2$. One can obtain $k$ disjoint pairs per lag through $n$ by adding at most $2\sqrt{kH}+2k$ marks inside the grid.
+\end{lemma}
+\begin{proof}
+Add the set
+\begin{equation}
+ [0,h+k-1)\ \cup\
+ \{n-hj+i:j\ge0,\ hj<H,\ 0\le i<k\}. \label{patch}
+\end{equation}
+For $d=n-u>p$ write $u=hj+r$ with $0\le r<h$. Pair $r+i$ with $n-hj+i$ for $0\le i<k$. Starts are at most $p$ and ends exceed $p$. The number of added sites is at most
+\[
+ h+k-1+k\lceil H/h\rceil\le2\sqrt{kH}+2k.
+\]
+The largest possible end is $n+k-1$.
+\end{proof}
+
+\begin{proposition}[Finite bound]\label{th:finite}
+Take a nominal seed $A\subseteq[0,a+g)$ of size $M_g(a)$ and any positive integer $b$ with $k\le bg$. For a prime power $q$ let $m=q^2+q+1$ and assume $mb(a+g)\le n+k$. Set $p=mba$ and $H=n-p$. Under the hypotheses of Lemma~\ref{th:tail},
+\begin{equation}
+ R_k(n)\le b(q+1)M_g(a)+2\sqrt{kH}+2k. \label{finite}
+\end{equation}
+\end{proposition}
+\begin{proof}
+Singer's theorem \cite{singer} gives a modular difference cover of size $q+1$. Enlarge the seed by $b$, apply Theorem~\ref{th:lift}, retain $k$ of the disjoint pairs per lag, and use Lemma~\ref{th:tail}. Before completion all sites lie below $mb(a+g)$.
+\end{proof}
+
+\begin{theorem}[Fixed multiplicity]\label{th:fixed}
+For each fixed $k\ge1$ there is a finite $c_k\ge\sqrt2$ with
+\[
+ \lim_{n\to\infty}\frac{R_k(n)}{\sqrt{kn}}=\lim_{n\to\infty}\frac{M_k(n)}{\sqrt{kn}}=c_k.
+\]
+Moreover $c_k\le\sqrt{g\lceil k/g\rceil/k}\,c_g$ for every positive $g$.
+\end{theorem}
+\begin{proof}
+Fix $g,a,k$ and $b=\lceil k/g\rceil$. Choose the largest prime $q$ for which $mb(a+g)\le n+k$. By the prime number theorem $m\sim n/[b(a+g)]$, so $H/n\to g/(a+g)$, $p/n\to a/(a+g)>0$ and $h+k=O(\sqrt n)$. Thus the separation condition holds eventually. Dividing \eqref{finite} by $\sqrt{kn}$ gives
+\begin{equation}
+ \limsup_{n\to\infty}\frac{R_k(n)}{\sqrt{kn}}
+ \le \sqrt{\frac b k}\,\frac{M_g(a)}{\sqrt{a+g}}+2\sqrt{\frac g{a+g}}. \label{limsup}
+\end{equation}
+For $g=k$ the right side is finite. Let $a\to\infty$ along a subsequence realizing the nominal normalized liminf. Since $M_k\le R_k$, the two limits agree. Counting pairs gives $\binom{|S|}{2}\ge kn$. Taking $a\to\infty$ for general $g$ proves the comparison.
+\end{proof}
+
+\section{Growing failure budgets}\label{sec:rate}
+Let $\widetilde\mu$ denote reflection about zero and define
+\begin{equation}
+ \lambda=\inf\{\mu([0,1]):\ \mu\ge0,\ \operatorname{supp}\mu\subseteq[0,1],\
+                    \mu*\widetilde\mu\ge\Leb|_{[-1,1]}\}. \label{lambda}
+\end{equation}
+Here $\mu$ ranges over finite Borel measures on the real line. Integrating gives $\lambda\ge\sqrt2$. The sum of a unit atom at 0 and unit density on $[0,1]$ gives $\lambda\le2$. Weak compactness for bounded measures on a compact interval and continuity of the difference pushforward of $\mu\otimes\mu$ show that the infimum is attained.
+\begin{theorem}[Uniform estimate]\label{th:uniform}
+As $k\to\infty$ and $n/k\to\infty$, with absolute implied constants,
+\begin{equation}
+ \lambda-2\sqrt{k/n}\ \le\ \frac{M_k(n)}{\sqrt{kn}}
+ \ \le\ \frac{R_k(n)}{\sqrt{kn}}
+ \ \le\ \lambda+O\!\left(\sqrt{\frac{\log k}{k}}+
+             \left(\frac{k}{n}\right)^{1/6}\right). \label{uniform}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+\step{Lower bound}
+For a nominal set $S$ put $N=n+k$, $\eta=k/N$ and let $f=\sqrt{N/k}$ on the union of real intervals $[x/N,(x+1)/N)$ for $x\in S$, zero elsewhere. Its autocorrelation is piecewise linear with values $w_S(j)/k$ at $j/N$ for $j\ge0$, by the overlap lengths of equal intervals. Hence it is at least 1 for $|t|\le n/N$. To $f(x)\,dx$ add
+\[
+ \sqrt\eta\,\delta_0+\eta^{-1/2}\mathbf1_{[1-\eta,1]}(x)\,dx .
+\]
+The cross terms of these two additions supply unit density on the two missing end intervals. Consequently
+\begin{equation}
+ \lambda\le |S|/\sqrt{kN}+2\sqrt{k/N}. \label{lower}
+\end{equation}
+Replacing $N$ in both denominators by the smaller $n$ proves the lower bound for all positive $k,n$.
+
+\step{Choice of scale} Put
+\[
+ L=\min\{k^3,k^{1/3}n^{2/3}\}.
+\]
+Choose $q$ to be the largest power of 2, at least 2, with $mL\le n$ for $m=q^2+q+1$. Such a choice exists eventually since $n/L\to\infty$. Put $A=\lfloor n/m\rfloor$. The next modulus is less than $4m$, so $L-1\le A<4L$ and $m$ is of order $n/L$. In particular $k/A\to0$. The point of this choice is to keep the number of sampled lags polynomial in $k$ while making the ratio $(q+1)/\sqrt m$ approach one.
+
+We first build a nominal seed in $[0,A)$ for lags through $w=\lfloor\rho A\rfloor$ with $\rho$ close to one. This intermediate seed may have more than $w+k$ available slots. The product and one completion step will put the final array in $[0,n+k)$.
+
+\step{Smoothing}
+Fix a nonnegative smooth probability kernel supported on $[-1,1]$. Smooth a minimizing measure in \eqref{lambda} by convolution with the kernel dilated to radius $\delta=C\sqrt{k/A}$, where $C$ is a large absolute constant. Push the result forward by $x\mapsto(x+\delta)/(1+2\delta)$. Its density $f$ is supported on $[0,1]$, has integral $\lambda$ and satisfies
+\begin{equation}
+ \|f\|_\infty+\|f'\|_1=O(1/\delta),\qquad
+ \int f(x)f(x+t)\,dx\ge1\quad\left(|t|\le\rho=\frac{1-2\delta}{1+2\delta}\right). \label{smooth}
+\end{equation}
+Indeed the derivative bound follows from the $L^1$ norm of the scaled kernel derivative. The autocorrelation before rescaling dominates Lebesgue density on $[-1+2\delta,1-2\delta]$ because the smoothing kernel's autocorrelation has mass one and radius $2\delta$. Rescaling multiplies the correlation density by $1+2\delta$.
+
+\step{Sampling} Take $\varepsilon=B\sqrt{(\log k)/k}$ for a sufficiently large fixed $B$. Independently include $i\in[0,A)$ with probability $(1+\varepsilon)\sqrt{k/A}\, f(i/A)$, at most one for large $k$ by the choice of $C$. For a compactly supported function of bounded variation, the grid average differs from its integral by at most its total variation divided by $A$, by summing the oscillations over grid cells. Smoothness and compact support give $f(1)=0$, so the omitted grid endpoint contributes nothing. The variation of $f(x)f(x+t)$ is at most $2\|f\|_\infty\|f'\|_1$. Thus for $1\le d\le w$ the mean $U_d$ of the pair count satisfies
+\[
+ U_d\ge(1+\varepsilon)^2 k\left(1-O(1/(A\delta^2))\right)\ge(1+\varepsilon)k .
+\]
+
+Indeed $1/(A\delta^2)=1/(C^2 k)=o(\varepsilon)$ uniformly in $d$. Split the grid's lag-$d$ paths into two matchings by alternating edges. Within each matching the pair indicators are independent. A count below $k$ forces a deficit of at least $(U_d-k)/2$ in one matching. The Chernoff lower-tail bound and the fact that each matching mean is at most $U_d$ give failure probability at most
+\[
+ 2\exp\bigl(-(U_d-k)^2/(8U_d)\bigr)\le2\exp(-\varepsilon^2 k/16).
+\]
+Here $(U-k)^2/U$ increases for $U\ge k$, and eventually $\varepsilon\le1$. A deficit larger than the matching mean is impossible. Independence between the two matchings is unnecessary. Since $A\le4k^3$, choosing $B=8$ bounds the sum over lags by $8/k$. The expected size is $(1+\varepsilon)\sqrt{kA}(\lambda+O(1/(A\delta)))$. Its variance is at most its mean and $\varepsilon^2\sqrt{kA}\to\infty$. Chebyshev's inequality therefore gives a qualifying seed with at most $(\lambda+O(\varepsilon))\sqrt{kA}$ marks.
+
+\step{Completion} Apply Theorem~\ref{th:lift} with the $q+1$ Singer digits. The product fits below $mA\le n$ and covers through $p=mw$. Now $H=n-p=O(n\delta)$, since $n-mA<m$ and $1/A=O(\delta)$. Since $H=o(n)$ and $k=o(n)$, we have $h+k=o(n)$ while $p\sim n$. Thus Lemma~\ref{th:tail} applies eventually. Dividing by $\sqrt{kn}$, the product costs at most $(\lambda+O(\varepsilon))(1+O(1/\sqrt m))$ and the patch costs $O(\sqrt\delta+\sqrt{k/n})$. Finally
+\[
+ m^{-1/2}=O((k/n)^{1/6}),\qquad \sqrt\delta=O(k^{-1/2}+(k/n)^{1/6}).
+\]
+Indeed $m^{-1/2}=O(\sqrt{L/n})$ and $(k/L)^{1/4}=\max\{k^{-1/2},(k/n)^{1/6}\}$. These estimates give \eqref{uniform}.
+\end{proof}
+
+\begin{corollary}[Sublinear budgets]\label{th:sub}
+For every positive integer sequence $k=k(n)=o(n)$,
+\begin{equation}
+ \lim_{n\to\infty}\frac{R_k(n)}{M_k(n)}=1 .
+\end{equation}
+Moreover $\lambda=\inf_{k\ge1}c_k=\lim_{k\to\infty}c_k$.
+\end{corollary}
+\begin{proof}
+Every subsequence admits a further subsequence on which $k$ is constant or tends to infinity. Apply Theorem~\ref{th:fixed} or Theorem~\ref{th:uniform} respectively. For the last assertion, \eqref{lower} gives $c_k\ge\lambda$ for fixed $k$. For each $k$ choose $n_k\ge k^2$ sufficiently large that $|R_k(n_k)/\sqrt{kn_k}-c_k|<1/k$. Theorem~\ref{th:uniform} applies to this sequence.
+\end{proof}
+
+\begin{remark}[Conditional identification of the constants]
+If the ordinary restricted transfer identity $c_1=\lambda$ stated in \cite{eriksson,transfer} holds, then $c_k=\lambda$ for every $k$. Indeed Theorem~\ref{th:fixed} with $g=1$ gives $c_k\le c_1$ and \eqref{lower} gives $c_k\ge\lambda$. None of the preceding bounds requires this identity.
+\end{remark}
+The ratio compares two independently optimized layouts. It gives no bound on the cost of upgrading a prescribed installation in place.
+
+\section{Cartesian products and planar layouts}\label{sec:plane}
+In $r$ dimensions take the grid $[0,n+3)^r$. Require each nonzero integer displacement $v\in[-n,n]^r$ to remain a difference after any $3^r-1$ site deletions. Signs are coordinatewise. The corner $(n,\ldots,n)$ has just $3^r$ possible starts, and $(n+1,\ldots,n+1)$ has $2^r$. Thus the target radius and the failure budget are each the largest possible with the other fixed. The path argument of Lemma~\ref{th:paths} applies to every nonzero translation.
+
+A Cartesian layout has the form $S_1\times\cdots\times S_r$. Its indicator is a tensor product of one-dimensional indicators. Earlier work on planar arrays examines coupling \cite{planar} and the fragility of sparse fractal designs \cite[abstract]{goel}. Eriksson \cite[Thm.~3.1]{higher} studies exponential separations from products for ordinary coverage in a large-side limit. Here the grid side is fixed and the number of failures depends on dimension.
+\begin{theorem}[Strict separation]\label{th:plane}
+For $n=26$ or $27$ and every $r\ge2$, the minimum among Cartesian layouts is $15^r$. In dimension two there exist layouts of sizes $b_{26}=211$ and $b_{27}=218$, respectively. For even $r=2h$ the unrestricted minimum divided by the Cartesian minimum is at most $(b_n/225)^h$.
+\end{theorem}
+
+\begin{table}[htbp]
+\caption{Planar layouts surviving eight deletions. The Cartesian minimum applies to products of two axis sets. The constructed sizes are upper bounds for arbitrary layouts.}\label{tab:plane}
+\centering\small
+\begin{tabular*}{.97\linewidth}{@{\extracolsep{\fill}}crrrrr@{}}
+\toprule
+Grid & Radius & Signed vectors & Cartesian minimum & Sites used & Saved\\
+\midrule
+$29\times29$ &26&2,808&225&211&14\\
+$30\times30$ &27&3,024&225&218&7\\
+\bottomrule
+\end{tabular*}
+\end{table}
+\begin{proof}
+\step{Cartesian lower bound}
+Fix a coordinate and choose displacement $d$ in it, $1\le d\le n$, with all other coordinates equal to $n$. If the chosen factor has at most two starts at $d$, there are at most $2\cdot3^{r-1}$ starts for the vector. Deleting these would defeat the guarantee. Hence every factor is nominal with $g=3$. The two finite minima are
+\[
+ M_3(26)=M_3(27)=15.
+\]
+Here is a reproducible exclusion. By \eqref{ends}, six sites are forced. A smaller solution extends to one with 14 sites. Choose eight interior sites in all $\binom{n-3}{8}$ ways. For each resulting mask $s$, reject if the number of set bits in $s\mathbin{\&}(s\gg d)$ falls below three for any $1\le d\le n$. All 490,314 and 735,471 candidates, respectively, fail. Separate Lean certificates prove the exclusions by branching on sites. At a leaf at most two possible starts remain for a required lag.
+
+\step{Cartesian witnesses} Take the following factors for $n=26$ and $27$, respectively.
+\begin{align*}
+ C&=\{0,1,2,3,4,5,8,12,13,17,21,22,26,27,28\},\\
+ S&=\{0,1,2,3,5,6,7,16,18,19,20,26,27,28,29\}.
+\end{align*}
+Both have at least three distinct starts for each required lag. For $C$ one can choose three disjoint pairs at every positive lag. For $S$ the sole exception is 11. These tests follow by scanning in increasing order and taking the first edge of each remaining path. Negative lags reverse the pairs. At a zero coordinate choose distinct loops.
+
+Whenever one active coordinate supplies three disjoint pairs, combine them with any three distinct pairs in every other coordinate. All $3^r$ starts and all $3^r$ ends are distinct. The matching coordinate prevents any start from being an end.
+
+\step{The exceptional lag}
+For $S$, the edges at 11 form precisely the paths $(5,16,27)$ and $(7,18,29)$. Two deletions can erase this lag on the line. Suppose all $t$ nonzero coordinates of a displacement have magnitude 11. When $t=1$, take two disjoint pairs in that coordinate and every loop elsewhere, giving $2\cdot15^{r-1}\ge3^r$ disjoint pairs.
+
+For $t\ge2$, first ignore the zero coordinates. There are $4^t$ directed edges, with just $2^t$ vertices having both an incoming and an outgoing edge. Each such vertex chooses one of the two path centers in every coordinate, regardless of the signs. Remove the outgoing edge at each such vertex. What remains is a matching of size $4^t-2^t\ge3^t$, since $(3/4)^t+(1/2)^t\le1$. Restoring the zero coordinates gives $15^{r-t}$ independent copies. This proves that $S^r$ meets the target despite the failure of its one-dimensional factor.
+
+\step{Planar constructions}
+Local search produced the two layouts in Figure~\ref{fig:planar} by scoring the effect of adding or removing one site on the matching sizes. The supplement gives their coordinates and certificates. To check them, for each nonzero displacement up to reversal, scan occupied sites in lexicographic order in the positive direction. Take an edge whenever neither endpoint has been used for this displacement. The minima are nine over 1,404 and 1,512 directions, respectively. The Lean checker reads nine explicit pairs per displacement and checks membership, direction and disjointness. These upper bounds on site count carry no assertion of global minimality.
+
+\step{Even dimensions} For $r=2h$ take the Cartesian product of $h$ copies of the corresponding planar layout. Each nonzero block supplies nine disjoint pairs and each zero block supplies nine distinct loops. At least one active block prevents all endpoint collisions. The resulting $b_n^h$ sites prove the claimed bound.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.199cm,y=.199cm]
+\begin{scope}[xshift=0.0cm]
+\draw[step=1,draw=slate!14,line width=.25pt] (0,0) grid (28,28);
+\foreach \x/\y in {0/3,0/4,0/15,0/25,0/26,0/27,0/28,1/3,1/4,1/5,1/20,1/23,1/24,1/25,1/26,1/27,1/28,2/3,2/22,2/25,2/26,2/27,2/28,3/0,3/1,3/2,3/3,3/4,3/24,3/25,3/26,3/27,3/28,4/0,4/1,4/2,4/3,4/25,4/26,4/27,4/28,5/0,5/1,5/2,5/3,5/26,5/27,5/28,6/0,6/1,6/3,6/26,6/27,6/28,7/1,7/2,7/26,7/27,8/0,8/2,8/4,8/10,8/26,8/28,9/1,9/7,9/18,9/26,9/27,10/2,10/20,10/26,11/2,11/4,11/5,11/9,11/18,11/22,11/26,12/2,12/26,13/2,13/6,13/13,13/21,13/26,14/5,14/8,14/26,15/2,15/10,15/12,15/17,15/23,15/26,16/2,16/5,16/9,16/26,17/2,17/8,17/15,17/17,17/21,17/22,17/26,18/2,18/12,18/26,19/4,19/6,19/17,19/23,19/26,20/2,20/6,20/9,20/10,20/14,20/26,21/2,21/12,21/15,21/18,21/19,21/21,21/26,22/2,22/5,22/7,22/16,22/20,23/3,23/8,23/11,23/13,23/22,23/25,23/26,24/4,24/8,24/13,25/15,25/20,25/22,26/0,26/1,26/2,26/3,26/5,26/6,26/7,26/9,26/10,26/11,26/12,26/13,26/14,26/15,26/16,26/17,26/18,26/19,26/20,26/21,26/22,26/23,26/24,26/26,26/27,26/28,27/0,27/1,27/2,27/4,27/5,27/6,27/7,27/8,27/9,27/10,27/11,27/12,27/14,27/16,27/17,27/18,27/19,27/21,27/22,27/23,27/24,27/25,27/26,27/27,27/28,28/0,28/1,28/2,28/26,28/27,28/28} \fill[sea] (\x,\y) circle (1.7pt);
+\foreach \x/\y in {0/0,0/1,0/2,1/0,1/1,1/2,2/0,2/1,2/2} \fill[ochre] (\x,\y) ++(-1.9pt,-1.9pt) rectangle ++(3.8pt,3.8pt);
+\node[font=\small,text=ink] at (14.0,32) {211 sites $\cdot$ radius 26};
+\node[font=\scriptsize,text=slate] at (0,-1.8) {0};
+\node[font=\scriptsize,text=slate] at (-1.75,0) {0};
+\node[font=\scriptsize,text=slate] at (28,-1.8) {28};
+\node[font=\scriptsize,text=slate] at (-1.75,28) {28};
+\end{scope}
+\begin{scope}[xshift=7.35cm]
+\draw[step=1,draw=slate!14,line width=.25pt] (0,0) grid (29,29);
+\foreach \x/\y in {0/24,0/25,0/26,0/27,0/28,0/29,1/6,1/7,1/18,1/19,1/20,1/21,1/22,1/23,1/24,1/25,1/26,1/27,1/28,1/29,2/8,2/10,2/11,2/13,2/15,2/16,2/17,2/18,2/19,2/20,2/21,2/22,2/23,2/24,2/25,2/26,2/27,2/28,2/29,3/1,3/2,3/24,3/26,3/27,3/28,3/29,4/1,4/2,4/3,4/7,4/8,4/12,4/21,4/26,4/28,5/1,5/2,5/5,5/13,5/15,5/28,6/1,6/4,6/9,6/11,7/2,7/4,7/9,7/13,7/17,7/28,8/1,8/2,8/5,8/10,9/1,9/4,9/6,9/15,10/1,10/4,10/7,10/12,11/1,11/2,11/6,11/11,12/1,12/2,12/3,12/11,12/12,13/1,13/2,13/8,13/9,14/1,14/2,14/5,15/1,15/2,15/7,15/10,15/14,16/2,16/3,16/6,16/13,17/1,17/2,17/8,17/9,18/1,18/2,18/5,18/11,18/13,19/1,19/2,19/7,19/10,20/1,20/2,20/8,20/15,20/27,21/1,21/5,21/7,21/13,22/1,22/3,22/4,22/11,22/18,22/21,22/28,23/1,23/2,23/5,23/10,23/13,23/28,24/1,24/2,24/6,24/16,24/28,25/1,25/2,25/8,25/10,25/28,26/1,26/2,26/25,26/26,26/27,26/28,27/0,27/1,27/2,27/7,27/8,27/11,27/12,27/13,27/14,27/15,27/16,27/17,27/18,27/19,27/20,27/21,27/22,27/23,27/24,27/25,27/26,27/27,27/28,27/29,28/0,28/1,28/2,28/6,28/19,28/20,28/21,28/22,28/23,28/24,28/25,28/26,28/27,28/28,28/29,29/0,29/1,29/2,29/5,29/23,29/24,29/25,29/26,29/27,29/28,29/29} \fill[sea] (\x,\y) circle (1.7pt);
+\foreach \x/\y in {0/0,0/1,0/2,1/0,1/1,1/2,2/0,2/1,2/2} \fill[ochre] (\x,\y) ++(-1.9pt,-1.9pt) rectangle ++(3.8pt,3.8pt);
+\node[font=\small,text=ink] at (14.5,32) {218 sites $\cdot$ radius 27};
+\node[font=\scriptsize,text=slate] at (0,-1.8) {0};
+\node[font=\scriptsize,text=slate] at (-1.75,0) {0};
+\node[font=\scriptsize,text=slate] at (29,-1.8) {29};
+\node[font=\scriptsize,text=slate] at (-1.75,29) {29};
+\end{scope}
+
+\end{tikzpicture}
+\caption{Layouts with 211 and 218 marks. Squares show the nine possible starts of the corner displacement $(n,n)$. Every required displacement survives any eight deletions. Removing these nine marks destroys $(n,n)$.}\label{fig:planar}
+\end{figure}
+
+\section{Verification and open questions}\label{sec:check}
+
+The \href{https://github.com/nicholasoxford/robust-sparse-rulers/releases/tag/v1.0.0}{version 1.0.0 supplement} (\doi{10.5281/zenodo.25770000}) includes the coordinates of both layouts in Table~\ref{tab:plane}. For each displacement up to reversal, the two certificate files give nine pairs of points. One can verify the 26,244 pairs by checking membership, subtraction of coordinates and distinctness of the eighteen endpoints for each displacement. Reversing all pairs for a displacement $v$ gives the certificate for $-v$.
+
+\subsection{Formal scope}
+Lean 4.19.0 verifies Theorems~\ref{th:nom} and~\ref{th:rob}, the matching construction of Theorem~\ref{th:lift}, the enlargement step, and the coverage and containment assertions used in Lemma~\ref{th:tail} and Proposition~\ref{th:finite}. For Theorem~\ref{th:plane} it verifies the two planar constructions, the Cartesian lower bounds in dimension two, the corner obstructions and the radius-26 Cartesian construction. Lean replays the project declarations over its standard library and checks the presence of nineteen named results. The one-dimensional minima are stated for lists. Repetitions do not help, since occupancy depends only on membership. The nominal predicate also includes distinct loops at lag zero, automatic from any positive lag. The axiom reports list only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+In this 4.19.0 supplement the product cardinality, repair curve, size estimates, asymptotic analysis, radius-27 Cartesian construction and general tensor powers rely on written proofs. Separate Python tests check 86 small optima, 15,350 constructed layouts and 3,420 repair budgets.
+
+\subsection{Open questions}
+What are the unrestricted planar minima in Table~\ref{tab:plane}? In one dimension, for a given $g$, when does the three-block layout in \eqref{three} first cease to be optimal beyond $5g+1$? The lower bound in Theorem~\ref{th:rob} uses $t\le g$. The construction extends to larger values by using only the first $g$ starts when $u\ge g$.
+
+\section*{Contributions and use of AI}
+Nicholas Oxford proposed studying the two-failure example and extending the investigation to tensor products and general bounds. OpenAI ChatGPT and Codex developed the mathematical arguments throughout this paper, searched the literature, implemented the constructions and checks, wrote and ran the Lean proofs and numerical tests, and drafted the manuscript. Codex also audited the statements, reproduced the computations and revised the exposition. Some parts have been checked and understood by a human. Independent human verification of the full paper and peer review remain outstanding. No claim of priority is made.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{transfer} Anonymous. A transfer theorem and an effective series for the restricted sparse-ruler constant.
+\href{https://airr.science/papers/ARR-2026-3Y19VD63TP8SHBP5/versions/v1/}{AIRR, ARR-2026-3Y19VD63TP8SHBP5, v1}, working paper (2026).
+
+\bibitem{castro} A. Castro. A missing aperture for 22 sensors with one failure.
+\href{https://hexagonmath.org/2612.02988v1}{Hexagon 2612.02988v1}, preprint (2026).
+
+\bibitem{chen} S. Chen and E. Gu. An improved lower bound for the minimum-autocorrelation constant.
+\href{https://arxiv.org/abs/2610.18888v1}{arXiv:2610.18888v1} (2026).
+
+\bibitem{eriksson} L. Eriksson. Continuous autocorrelation reduction for Erd\H{o}s Problem \#170: Formally verified sparse rulers with $16|A|^2\le39N$.
+Preprint (2026). \doi{10.5281/zenodo.24731489}.
+
+\bibitem{higher} L. Eriksson. Higher-dimensional restricted sparse rulers: Exact asymptotic scaling, strict non-tensorizability, spectral barriers, and unrestricted difference bases. \href{https://airr.science/papers/ARR-2026-4XQ0BJWKA39NQRY9/versions/v1/}{AIRR, ARR-2026-4XQ0BJWKA39NQRY9, v1}, preprint (2026).
+
+\bibitem{goel} K. Goel. \href{https://ir.iitd.ac.in/server/api/core/bitstreams/f1339a7c-9ca0-4381-a963-ea39dc588ff9/content}{Designing optimized sparse arrays for enhanced degree of freedom in direction of arrival estimation}. Ph.D. thesis, Indian Institute of Technology Delhi (2025), abstract and contents for Ch.~6.
+
+\bibitem{kravitz} N. Kravitz. Generalized difference sets and autocorrelation integrals.
+\emph{Acta Arith.} 199 (2021), 199--219. \doi{10.4064/aa200903-12-1}.
+
+\bibitem{kubo} K. Kubo. The maximum length of a 21-mark sparse ruler robust to a single interior deletion.
+\href{https://aixiv.online/abs/2612.04426}{aiXiv 2612.04426v1}, preprint (2026).
+
+\bibitem{kunchala} P. Kunchala and A. Patwari. A leap-on-success exhaustive search method to find optimal robust minimum redundancy arrays (RMRAs): New array configurations for sensor counts 11 to 20.
+\href{https://arxiv.org/abs/2507.10706v1}{arXiv:2507.10706v1} (2025).
+
+\bibitem{planar} C.-L. Liu and P. P. Vaidyanathan. \href{https://systems.caltech.edu/dsp/students/clliu/Files/HOBA_Paper_Asilomar_2016.pdf}{Two-dimensional sparse arrays with hole-free coarray and reduced mutual coupling}. Asilomar Conference on Signals, Systems and Computers (2016), 1508--1512. \doi{10.1109/ACSSC.2016.7869629}.
+
+\bibitem{liu} C.-L. Liu and P. P. Vaidyanathan. Robustness of difference coarrays of sparse arrays to sensor failures---Part I: A theory motivated by coarray MUSIC.
+\emph{IEEE Trans. Signal Process.} 67 (2019), 3213--3226. \doi{10.1109/TSP.2019.2912882}.
+
+\bibitem{composite} C.-L. Liu and P. P. Vaidyanathan. Composite Singer arrays with hole-free coarrays and enhanced robustness.
+\emph{Proc. IEEE ICASSP} (2019), 4120--4124. \doi{10.1109/ICASSP.2019.8683563}.
+
+\bibitem{patwari} A. Patwari, B. Bhattacharyya and L. Nagarajan.
+A systematic framework to identify hidden vulnerabilities in three-fold redundant sparse arrays under dual sensor failures.
+\href{https://arxiv.org/abs/2509.07442v2}{arXiv:2509.07442v2} (2026).
+
+\bibitem{patch} Plasma AI.
+\href{https://erdosproblems.ai/wiki/theory/additive_combinatorics/L38_restricted_difference_basis_convergence}{Restricted difference bases converge after an endpoint patch}.
+Online research note, Erd\H{o}s Problems Wiki, accessed 29 December 2026.
+
+\bibitem{schmutz} E. Schmutz and M. Tait. Cardinalities of $g$-difference sets.
+\emph{Integers} 25 (2025), \href{https://math.colgate.edu/~integers/z77/z77.pdf}{A77}. \doi{10.5281/zenodo.16881835}.
+
+\bibitem{singer} J. Singer. A theorem in finite projective geometry and some applications to number theory.
+\emph{Trans. Amer. Math. Soc.} 43 (1938), 377--385. \doi{10.1090/S0002-9947-1938-1501951-4}.
+
+\bibitem{zhu} D. Zhu, S. Wang and G. Li. Multiple-fold redundancy arrays with robust difference coarrays: Fundamental and analytical design method.
+\emph{IEEE Trans. Antennas Propag.} 69 (2021), 5570--5584. \doi{10.1109/TAP.2021.3083819}.
+\end{thebibliography}
+\end{document}

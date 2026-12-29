@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "Cite this version of the verification software. The paper and numerical layout tables use CC BY 4.0. OpenAI ChatGPT and Codex contributed extensively to the research, proofs, computations and writing."
+title: "The cost of fault tolerance in restricted sparse rulers"
+type: software
+authors:
+  - family-names: Oxford
+    given-names: Nicholas
+    orcid: "https://orcid.org/0009-0002-1234-468X"
+version: "1.0.0"
+date-released: 2026-12-29
+doi: "10.5281/zenodo.25770000"
+license: Apache-2.0
+repository-code: "https://github.com/nicholasoxford/robust-sparse-rulers"
+url: "https://github.com/nicholasoxford/robust-sparse-rulers/releases/tag/v1.0.0"
+abstract: >-
+  Lean 4.19.0 proofs and reproducible computations for sparse rulers on the
+  shortest grid allowing the required difference multiplicities. The proofs
+  cover short-grid minima, a construction using disjoint pairs, two planar
+  layouts surviving any eight losses, and lower bounds for products of two
+  axis sets. The sublinear limit and exact repair formula have written proofs.
+keywords:
+  - sparse rulers
+  - difference bases
+  - fault tolerance
+  - matching
+  - Lean 4
